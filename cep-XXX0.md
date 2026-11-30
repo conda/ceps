@@ -1,36 +1,36 @@
-# CEP XXXX - Wheel support in conda (overview)
+# CEP XXXX - Wheel support in the conda ecosystem
 
 <table>
-<tr><td> Title </td><td> Wheel support in conda (overview) </td></tr>
+<tr><td> Title </td><td> Wheel support in the conda ecosystem </td></tr>
 <tr><td> Status </td><td> Draft </td></tr>
 <tr><td> Author(s) </td><td>
   Dan Yeaw &lt;dyeaw@anaconda.com&gt;
 </td></tr>
 <tr><td> Created </td><td> Apr 24, 2026</td></tr>
-<tr><td> Updated </td><td> Nov 18, 2026</td></tr>
+<tr><td> Updated </td><td> Nov 30, 2026</td></tr>
 <tr><td> Discussion </td><td> https://github.com/conda/ceps/pull/145 </td></tr>
 <tr><td> Implementation </td><td> TBD </td></tr>
-<tr><td> See also </td><td> [CEP XXX1 – Repodata wheel support](cep-XXX1.md), [CEP XXX2 – Wheel conda client support](cep-XXX2.md) </td></tr>
+<tr><td> See also </td><td> <a href="cep-XXX1.md">CEP XXX1 – Wheel support in repodata</a>, <a href="cep-XXX2.md">CEP XXX2 – Wheel support in conda clients</a> </td></tr>
 </table>
 
-> This document provides informative context for the normative split between [CEP XXX1 – Repodata wheel support][cep-xxx1] (channel index / `whl` records) and [CEP XXX2 – Wheel conda client support][cep-xxx2] (solver, download, install). It collects motivation, history, and rejected alternatives. Unless stated otherwise, it does not add new SHALL requirements beyond pointing readers to those CEPs.
+> This document is informative. It explains why wheel support is split between [CEP XXX1 – Wheel support in repodata][cep-xxx1] (channel index / `whl` records) and [CEP XXX2 – Wheel support in conda clients][cep-xxx2] (solver, download, install), and covers motivation, history, and rejected alternatives. It adds no new SHALL requirements beyond the companion CEPs.
 
 ## Abstract
 
-Pure Python wheels can be indexed in conda channel repodata so users solve environments in one pass with conda packages. This overview explains why that direction was chosen for conda, traces the historical discussion and tooling, and documents rejected ideas and ecosystem alternatives. The repodata format and publisher rules live in [CEP XXX1][cep-xxx1]; conda client behavior lives in [CEP XXX2][cep-xxx2].
+We propose a method to index pure Python wheels in conda channel repodata so users can solve environments in one pass with conda packages. This overview explains why that direction was chosen, reviews the history and tooling, and documents rejected ideas and alternatives. The repodata format and publisher rules are in [CEP XXX1][cep-xxx1]; client behavior is in [CEP XXX2][cep-xxx2].
 
 ## Companion CEPs
 
 | CEP                                               | Role                                                                                                                                                                                                  |
 |---------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [CEP XXX1 – Repodata wheel support][cep-xxx1]     | Normative specification of the `whl` mapping under `v{revision}`, record fields, `METADATA` conversion, validation, and channel-operator guidance.                                                    |
-| [CEP XXX2 – Wheel conda client support][cep-xxx2] | Normative specification of loading `whl` into the solver index with other repodata records, conditional dependencies and extras, download, and prefix integration as `noarch: python` conda packages. |
+| [CEP XXX1 – Wheel support in repodata][cep-xxx1]      | Normative specification of the `whl` mapping under `v{revision}`, record fields, `METADATA` conversion, validation, and channel-operator guidance.                                                    |
+| [CEP XXX2 – Wheel support in conda clients][cep-xxx2] | Normative specification of loading `whl` into the solver index with other repodata records, conditional dependencies and extras, download, and prefix integration as `noarch: python` conda packages. |
 
-Together, the three documents describe native wheel support: wheels are first-class index entries in the same index as conda packages. Scope is limited to pure Python wheels (`py*-none-any` class) in [CEP XXX1][cep-xxx1] to avoid platform-specific binary compatibility questions in this round of work.
+Together, the three documents describe native wheel support: wheels are index entries in the same index as conda packages. Scope is limited to pure Python wheels (`py*-none-any` class) in [CEP XXX1][cep-xxx1] to avoid platform-specific binary compatibility questions for now. The packaging differences behind that boundary are summarized in [Why conda and PyPI are different][pypackaging-native].
 
 ## Motivation
 
-Conda remains a language-agnostic package manager, but most of its current use installs packages for Python. Users frequently encounter packages only available as wheels on PyPI, forcing them to use hybrid workflows that mix conda and PyPI installations. This approach creates several problems:
+Conda remains a language-agnostic package manager, but most of its current use installs Python packages. Users often need packages that are only available as wheels on PyPI, so they mix conda and PyPI installations. That creates several problems:
 
 - Mixing of conda and pip or uv can result in overwritten files and broken environments
 - Users must understand two package managers, their interaction points, and which of their dependencies are available from which ecosystem
@@ -39,7 +39,7 @@ Conda remains a language-agnostic package manager, but most of its current use i
 Adding native support for pure Python wheels, indexed in repodata per [CEP XXX1][cep-xxx1] and consumed by clients per [CEP XXX2][cep-xxx2], has the following advantages:
 
 - Reduce the cognitive burden of managing two package managers
-- Provide users with transparent access to a broader slice of the Python ecosystem through channels that choose to publish wheels
+- Give users transparent access to more of the Python ecosystem through channels that publish wheels
 - Maintain environment consistency and reproducibility under conda's package model
 - Resolve dependencies across conda and wheel records in a single solve where channels publish both
 - Fill gaps in conda package availability for simpler pure-Python packages
@@ -49,7 +49,7 @@ Adding native support for pure Python wheels, indexed in repodata per [CEP XXX1]
 
 ## History
 
-PyPI integration has been debated for years in tension with conda's emphasis on reproducible, binary-first environments.
+PyPI integration has been debated for years, often in conflict with conda's emphasis on reproducible, binary environments.
 
 ### Early vision (2012-2014)
 
@@ -62,7 +62,7 @@ Representative issues from the same period: [#307](https://github.com/conda/cond
 
 ### The PyPI integration debate (2013-2016)
 
-Two camps formed on whether and how to integrate PyPI better.
+Two positions emerged on whether and how to integrate PyPI.
 
 #### Pro-integration
 
@@ -93,7 +93,7 @@ Issue [#5202](https://github.com/conda/conda/issues/5202) proposed direct wheel 
 
 ### Broader context (2018)
 
-The Python Discourse thread on [packaging scope boundaries](https://discuss.python.org/t/drawing-a-line-to-the-scope-of-python-packaging/883) shows the wider ecosystem struggling with the same questions:
+A Python Discourse thread on [packaging scope boundaries](https://discuss.python.org/t/drawing-a-line-to-the-scope-of-python-packaging/883) shows the same questions across the wider ecosystem:
 
 - Multiple competing package management tools (pip, conda, poetry, pipenv)
 - Unclear responsibilities and interoperability expectations
@@ -129,7 +129,7 @@ conda-pupa is merged into conda-pypi, which adds a `conda pypi install <package>
 
 ### conda-pypi integrates parts of conda-whl-support (Nov 2025)
 
-conda-pypi incorporates the wheel detection logic from conda-whl-support. That covers core functionality beyond the solver and index changes needed for the `whl` section in [CEP XXX1][cep-xxx1], and adds channel relation metadata when channels adopt [Channel relations in repodata][cep-channel-relations].
+conda-pypi incorporates the wheel detection logic from conda-whl-support. This covers the core functionality beyond the solver and index changes needed for the `whl` section in [CEP XXX1][cep-xxx1], and adds channel relation metadata when channels adopt [Channel relations in repodata][cep-channel-relations].
 
 ### Native wheel unpack in conda-pypi; Rattler reads wheels in repodata (Dec 2025)
 
@@ -139,7 +139,7 @@ conda-pypi adds native support for unpacking `.whl` artifacts into the target en
 
 ### Only install Python and pip inside conda environments
 
-In this scenario, users only install Python and pip inside a clean conda environment. Here, we simply use conda as an environment manager and let pip manage the project dependencies.
+In this scenario, users only install Python and pip inside a clean conda environment. A conda client acts as the environment manager, and pip manages the project dependencies.
 
 A typical session:
 
@@ -162,16 +162,16 @@ conda activate editable-install
 pip install -e . --no-deps
 ```
 
-This pattern was rejected because it still splits responsibility between `conda` and `pip`: the editable project is not a first-class conda package, so `conda list`, upgrades, removals, and reproducible environment exports do not fully describe what is on disk.
-Relying on `--no-deps` avoids one class of conflicts but leaves no single solver pass for the project under development and its dependencies, and it does not remove the risk of accidental `pip install` (with dependencies) overwriting files conda manages.
+This pattern was rejected because it still splits responsibility between `conda` and `pip`: the editable project is not tracked as a conda package, so `conda list`, upgrades, removals, and environment exports do not fully describe what is on disk.
+`--no-deps` avoids one class of conflicts, but the project and its dependencies still do not go through a single solve. It also does not remove the risk that an accidental `pip install` with dependencies overwrites files conda manages.
 
 ### Add more conda packages
 
-Create and maintain new conda packages for each PyPI dependency needed. Tools like [Grayskull][grayskull] make the conversion easier, but this is a significant workload for the community, with over half of all conda-forge packages being pure Python. Even with more dedicated resources, creating recipes for over 500 thousand pure Python packages is not achievable.
+Create and maintain new conda packages for each PyPI dependency needed. Tools like [Grayskull][grayskull] make the conversion easier, but this is a significant workload for the community, and more than half of conda-forge packages are pure Python. Even with more dedicated resources, creating recipes for over 500 thousand pure Python packages is not achievable.
 
 ### Add interoperability to tools through pip dependency scanning
 
-The original version of the conda-pypi plugin called `pip` with the `--dry-run` option to work out what installing a package would pull in. With a list of all the dependencies needed, the plugin installed everything available in conda channels first and what was left over would be installed with `pip install --no-deps`. Disadvantages of this approach include:
+The original version of the conda-pypi plugin called `pip` with `--dry-run` to see what installing a package would pull in. It then installed everything available in conda channels and installed the rest with `pip install --no-deps`. This approach had several disadvantages:
 
 - Users still have to know which packages they want from PyPI and run `conda pip install` on each.
 - There is no guarantee that the conda and pip packages installed have ABI compatibility.
@@ -182,7 +182,7 @@ The original version of the conda-pypi plugin called `pip` with the `--dry-run` 
 The [conda-pupa][conda-pupa] plugin took this approach, and [conda-pypi][conda-pypi] then implemented it. When a user runs `conda pypi install <package>`, it fetches the required dependencies iteratively from PyPI, just like `pip`. As with the dependency scanning option above, it then installs as many dependencies as it can from `conda`.
 The two diverge on what happens next: conda-pypi used `pip` to install the remaining Python dependencies, and conda-pupa converted wheel packages to conda, storing them in a local channel that caches the converted wheels on disk. That local channel also gets a repodata.json, so the solve happens entirely in conda.
 
-This approach carries the same user-facing problem: users still have to know which packages they want from PyPI and run `conda pypi install` on them. It adds three more:
+This approach has the same user-facing problem: users still have to know which packages they want from PyPI and run `conda pypi install` for each one. It adds three more:
 
 - Package conversion can take some time, especially for larger packages.
 - Users must rely on a local cache for installing wheels, and this cache cannot easily be shared across computers.
@@ -193,7 +193,7 @@ This approach carries the same user-facing problem: users still have to know whi
 Pixi has integrated uv for installing packages from PyPI. The user adds the dependency through `pixi add --pypi <package>`. Then, when Pixi is solving the environment, it solves the conda packages using Rattler, and then calls uv to solve the PyPI dependencies. Disadvantages of this approach include:
 
 - Like the approaches above, users still have to name the PyPI packages themselves with `pixi add --pypi`.
-- Although Pixi and uv are both very fast, it is still slower than a single solve of the environment that resolves both ecosystems at once (see [Conda & PyPI solvers][pixi-conda-pypi] in the pixi documentation).
+- Although Pixi and uv are fast, this is still slower than one solve that resolves both ecosystems at once (see [Conda & PyPI solvers][pixi-conda-pypi] in the pixi documentation).
 
 ### Direct PyPI communication without repodata
 
@@ -201,7 +201,7 @@ Because wheels are indexed as ordinary repodata records, conda solvers resolve c
 
 - While resolvo (used by Rattler) supports dynamic metadata fetching during solving, as [rip](https://github.com/prefix-dev/rip) shows, libsolv requires complete package metadata upfront. This inconsistency across solvers would complicate implementation and limit compatibility.
 
-- On-demand fetching suits pip and uv, but repodata gives conda clients a consistent model, cached index data, and a place for channels to curate and validate packages before users see them.
+- On-demand fetching suits pip and uv. Repodata gives conda clients cached index data and lets channels validate packages before users see them.
 
 ### Magic local channel approach
 
@@ -229,19 +229,20 @@ Another alternative would be establishing a build farm to automatically convert 
 Despite these advantages, this approach was rejected because:
 
 - Hosting converted packages requires significant storage and bandwidth and duplicates PyPI's CDN infrastructure.
-- Wheels are already an excellent format for pure Python packages, so conversion adds no technical value and wastes resources.
+- Wheels already package pure Python code, so conversion adds no technical value and wastes resources.
 
-Native wheel support gives the same user experience (transparent access to pure-Python packages through channels that index and host wheels like other packages) without the storage cost and duplicated hosting of conversion. Channel operators who prefer converted packages can continue building conda packages from PyPI sources.
+Native wheel support gives users the same access to pure Python packages through channels that index and host wheels like other packages, without the storage cost of converted packages and duplicated hosting. Channel operators who prefer converted packages can continue building conda packages from PyPI sources.
 
 ## References
 
-- [CEP XXX1 – Repodata wheel support][cep-xxx1]
-- [CEP XXX2 – Wheel conda client support][cep-xxx2]
+- [CEP XXX1 – Wheel support in repodata][cep-xxx1]
+- [CEP XXX2 – Wheel support in conda clients][cep-xxx2]
 - [Adopting uv in pixi][uv-in-pixi]
 - [rip][rip]
 - [conda-pypi project][conda-pypi]
 - [Channel relations in repodata (CEP 42)][cep-channel-relations]
 - [conda-pupa][conda-pupa]
+- [Why conda and PyPI are different (pypackaging-native)][pypackaging-native]
 
 ## Copyright
 
@@ -257,3 +258,4 @@ All CEPs are explicitly [CC0 1.0 Universal](https://creativecommons.org/publicdo
 [pixi-conda-pypi]: https://pixi.prefix.dev/latest/concepts/conda_pypi/#solvers
 [rip]: https://github.com/prefix-dev/rip
 [grayskull]: https://conda.github.io/grayskull/
+[pypackaging-native]: https://pypackaging-native.github.io/key-issues/native-dependencies/
