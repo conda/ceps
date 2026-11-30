@@ -20,7 +20,7 @@ described in [RFC2119][RFC2119] when, and only when, they appear in all capitals
 
 ## Abstract
 
-This CEP specifies how conda clients consume wheel entries published in repodata. Clients load `v{revision}.whl` into the same index as other repodata records, evaluate conditional dependencies and extras per [CEP 43][cep-43] and [CEP 44][cep-44], download wheel artifacts, and integrate them into the environment as equivalent `noarch: python` conda packages (layout, package database, and lifecycle).
+This CEP specifies how conda clients consume wheel entries published in repodata. Clients load `v4.whl` into the same index as other repodata records, evaluate conditional dependencies and extras per [CEP 43][cep-43] and [CEP 44][cep-44], download wheel artifacts, and integrate them into the environment as equivalent `noarch: python` conda packages (layout, package database, and lifecycle).
 The shape of the `whl` index and publisher-side `METADATA` conversion are defined in [CEP XXX1 – Wheel support in repodata][cep-xxx1].
 Background on why channels and clients pursue native wheel support, plus historical context and rejected ecosystem alternatives, is in [CEP XXX0 – Wheel support in the conda ecosystem][cep-xxx0].
 
@@ -33,11 +33,11 @@ Repodata alone is not enough. Users also need defined behavior for which package
 
 ### Relationship to [CEP XXX1][cep-xxx1]
 
-This CEP assumes repodata that conforms to [CEP XXX1 – Wheel support in repodata][cep-xxx1], including the `whl` mapping under a registered `v{revision}` and valid [repodata record][repodata-record-schema] fields for each entry.
+This CEP assumes repodata that conforms to [CEP XXX1 – Wheel support in repodata][cep-xxx1], including the `whl` mapping under the `v4` revision and valid [repodata record][repodata-record-schema] fields for each entry.
 
 ### Repodata consumption
 
-Conda clients that implement wheel support MUST load records from the `whl` mapping in each supported repodata revision, as defined by [CEP 48](https://conda.org/learn/ceps/cep-0048), into the same index used for `packages` and `packages.conda` for that revision. Clients SHOULD apply the same subdir and channel filtering hooks used for other repodata records unless a separate policy is explicitly documented.
+Conda clients that implement wheel support MUST load records from the `whl` mapping in the `v4` revision, using the revision mechanism defined by [CEP 48](https://conda.org/learn/ceps/cep-0048), into the same index used for `packages` and `packages.conda` for that revision. Clients SHOULD apply the same subdir and channel filtering hooks used for other repodata records unless a separate policy is explicitly documented.
 
 Wheel records for pure Python packages use `subdir: "noarch"` per [CEP XXX1][cep-xxx1] and no additional platform filter is required for those wheels beyond the normal noarch and virtual-package logic for the target prefix. The pure Python boundary comes from the packaging differences summarized in [Why conda and PyPI are different][pypackaging-native]. A record with a different `subdir` is outside the scope of this CEP, and clients are not required to solve for or install it.
 
@@ -51,7 +51,7 @@ For wheel records, [CEP 43][cep-43] defines `when=` on `depends` and [CEP 44][ce
 
 - Evaluate `when=` for wheel `depends` entries according to the same rules as for other new-syntax records, using an environment model that provides at least Python version and, where applicable, virtual packages (see [Marker handling](#marker-handling)).
 - Honor `extra_depends` when the user selects optional groups (for example with `extras=` in `MatchSpec`) per [CEP 44][cep-44], and MUST NOT pull in `extra_depends` groups on a default install.
-- Load wheel records that use `when=` or `extra_depends` in the same `v{revision}` object and with the same revision handling as other records introduced under [CEP 48](https://conda.org/learn/ceps/cep-0048).
+- Load wheel records that use `when=` or `extra_depends` in the `v4` object and with the same revision handling as other records introduced under [CEP 48](https://conda.org/learn/ceps/cep-0048).
 
 The strings on a wheel's `depends` and `extra_depends` come from the wheel `METADATA` via channel operators per [CEP XXX1][cep-xxx1]; the client interprets them and does not need to re-parse the wheel for dependency resolution (reading `METADATA` for validation or error messages is allowed).
 
@@ -119,9 +119,9 @@ Clients install from the `.whl` artifact referenced in repodata and lay out the 
 
 ### For conda client implementers
 
-- Parse `whl` inside each supported `v{revision}` object alongside `packages` / `packages.conda` into the same solver-facing index.
+- Parse `whl` inside the `v4` object alongside `packages` / `packages.conda` into the same solver-facing index.
 - Evaluate `when=` on `depends` and honor `extra_depends` when the user requests optional groups per [CEP 43][cep-43] and [CEP 44][cep-44], consistent with the published record strings. Wheel records use the same syntax as other CEP 43 / CEP 44 records.
-- Treat new-syntax wheel records with the same `v{revision}` handling as CEP 48 (do not expect older repodata-only clients to read `whl`).
+- Handle wheel records as part of the `v4` revision (do not expect older repodata-only clients to read `whl`).
 - Reuse the channel and fetch stack used for other artifacts (`fn`, channel/`base_url`, and checksum verification).
 - Integrate wheels using the same prefix layout and metadata model as `noarch: python` packages ([CEP 20][cep-20], [CEP 34][cep-34]), including `info/link.json` for entry points when using the client's link pipeline. For a worked example, the [conda-pypi][conda-pypi] project builds a package shape from a wheel and suppresses duplicate `bin` scripts when it uses `link.json`.
 
@@ -133,7 +133,7 @@ After installing `requests-2.32.5-py3-none-any.whl` from a wheel repodata record
 
 ## Backwards compatibility
 
-- The `whl` key appears only under a registered `v{revision}` (see [CEP 48](https://conda.org/learn/ceps/cep-0048)). Conda clients that do not support that revision or the `whl` index MUST ignore unknown `v{revision}` members or fall back to earlier revisions per channel policy.
+- The `whl` key appears only under the `v4` revision, listed in `info.repodata_revisions` (see [CEP 48](https://conda.org/learn/ceps/cep-0048)). Conda clients that do not support `v4` or the `whl` index MUST ignore unknown `vN` members or fall back to earlier revisions per channel policy.
 - Records that use `when=` and `extra_depends` follow the same new-syntax rules defined by [CEP 43][cep-43] and [CEP 44][cep-44]; wheel records do not use a separate syntax.
 
 ## Rejected ideas
