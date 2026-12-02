@@ -185,6 +185,9 @@ match; `org.example.AppHelper.png` does not.
 
 - `applications/<app_id>.desktop` MUST exist. If it is missing, the implementer MUST report an error
   for this menu item.
+- If the `Name=` of a D-Bus service file is not equal to its file name without `.service`, the
+  implementer MUST NOT export it and SHOULD report a warning. The rest of the menu item is still
+  exported.
 - "Link" means the exported file MUST be a symbolic link to the source file in `$PREFIX`. "Rewrite"
   means the exported file is a regular file with the changes described in [Rewriting](#rewriting),
   including the `X-Menuinst-Prefix` marker. Both are needed to tell which prefix a file belongs to
